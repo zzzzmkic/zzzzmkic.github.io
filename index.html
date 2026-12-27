@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fcfcfa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+  <meta name="description" content="萩语：中文与拼音倒写文字「萩语」的双向互译工具。">
+  <title>萩语 · 中文互译</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="src/styles.css">
+</head>
+<body data-mode="encode">
+  <div class="page">
+    <header class="top">
+      <span class="brand">萩语</span>
+    </header>
+
+    <main>
+      <h1 class="sr-only">中文 ⇄ 萩语</h1>
+
+      <section class="translator" aria-label="中文与萩语互译">
+        <div class="direction" role="tablist" aria-label="翻译方向">
+          <button type="button" class="dir-btn is-active" id="tab-encode" role="tab" aria-selected="true" aria-controls="translator-panel" data-mode="encode" tabindex="0">中文 → 萩语</button>
+          <button type="button" class="dir-btn" id="tab-decode" role="tab" aria-selected="false" aria-controls="translator-panel" data-mode="decode" tabindex="-1">萩语 → 中文</button>
+        </div>
+
+        <div id="translator-panel" role="tabpanel" aria-labelledby="tab-encode">
+          <div class="field">
+            <div class="field-head">
+              <label class="field-label" id="input-label" for="input-text">中文</label>
+              <span class="stats" id="stats" aria-live="polite">0 字</span>
+            </div>
+            <textarea id="input-text" class="input" rows="4" placeholder="在这里输入中文" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
+          </div>
+
+
+          <div class="result">
+            <div class="field-head">
+              <span class="field-label" id="output-label">萩语</span>
+              <span class="actions">
+                <button type="button" class="text-btn" id="copy-btn" disabled>复制</button>
+                <button type="button" class="text-btn" id="clear-btn">清空</button>
+              </span>
+            </div>
+            <div class="output" id="output" aria-live="polite" aria-atomic="true"></div>
+            <div class="pinyin-line" id="pinyin-line" hidden></div>
+            <div class="syllable-bar" id="syllable-bar" hidden></div>
+            <p class="hint" id="output-hint"></p>
+
+            <div class="variant-row" id="variant-row" hidden>
+              <div class="variant-group">
+                <span class="variant-label" id="variant-label" hidden>参考：</span>
+                <div class="variants" id="variants"></div>
+              </div>
+              <button type="button" class="mini-btn" id="report-btn">报错</button>
+            </div>
+            <p class="report-note" id="report-note" hidden></p>
+          </div>
+
+          <section class="ai" id="ai-section" aria-label="AI 校准" hidden>
+            <label class="ai-toggle" for="ai-toggle">
+              <input type="checkbox" id="ai-toggle">
+              <span>AI 校准（用自己的 API）</span>
+            </label>
+            <p class="ai-note">用你的模型校准同音字、检查句子是否通顺；密钥默认不保存，可选在本机记住；只发送给你填写的接口。</p>
+
+            <div class="ai-settings" id="ai-settings" hidden>
+              <div class="ai-field">
+                <div class="ai-label-row">
+                  <label class="ai-label" for="ai-endpoint">API 地址</label>
+                  <span class="ai-provider-wrap">
+                    <select class="ai-provider" id="ai-provider" aria-label="选择模型厂商，自动填写 API 地址和默认模型">
+                      <option value="">选择厂商（自动填写地址）</option>
+                    </select>
+                  </span>
+                </div>
+                <input class="ai-input" id="ai-endpoint" name="ai-endpoint" type="text" inputmode="url" placeholder="https://api.openai.com/v1/chat/completions" autocomplete="off" autocapitalize="off" spellcheck="false">
+              </div>
+              <div class="ai-field">
+                <label class="ai-label" for="ai-model">模型</label>
+                <input class="ai-input" id="ai-model" name="ai-model" type="text" placeholder="gpt-4o-mini" autocomplete="off" autocapitalize="off" spellcheck="false">
+              </div>
+              <div class="ai-field">
+                <label class="ai-label" for="ai-key">API Key</label>
+                <input class="ai-input" id="ai-key" name="ai-key" type="password" placeholder="API Key" autocomplete="off" autocapitalize="off" spellcheck="false">
+              </div>
+              <div class="ai-row">
+                <label class="ai-remember" for="ai-remember">
+                  <input type="checkbox" id="ai-remember">
+                  <span>在本机记住密钥</span>
+                </label>
+                <button type="button" class="text-btn" id="ai-run">重新校准</button>
+              </div>
+              <p class="ai-note ai-note-small">需要 OpenAI 兼容、允许浏览器跨域（CORS）的接口；选厂商会自动填地址，也可以手动改。</p>
+            </div>
+
+            <div class="ai-result" id="ai-result" hidden>
+              <div class="field-head">
+                <span class="field-label">AI 校准</span>
+                <span class="actions">
+                  <button type="button" class="text-btn" id="ai-copy-btn" disabled>复制</button>
+                </span>
+              </div>
+              <p class="ai-status" id="ai-status" role="status" aria-live="polite"></p>
+              <div class="ai-text" id="ai-result-text" hidden></div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+
+      <noscript><p class="noscript">需要启用 JavaScript 才能使用互译。</p></noscript>
+    </main>
+
+    <footer class="foot">
+      <p>离线运行，文本只在本机处理。</p>
+    </footer>
+  </div>
+
+  <div class="modal" id="report-modal" hidden>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="report-title" aria-describedby="report-desc">
+      <h2 class="modal-title" id="report-title">报错</h2>
+      <p class="modal-desc" id="report-desc">写下你真正想表达的中文。它只记在本机；下次翻译这句时会优先采用，也会作为 AI 校准时的参考。</p>
+      <p class="modal-context" id="report-context"></p>
+      <label class="modal-label" for="report-input">真正想表达的中文</label>
+      <textarea class="modal-input" id="report-input" rows="3" maxlength="500" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
+      <div class="modal-existing" id="report-existing" hidden></div>
+      <div class="modal-actions">
+        <button type="button" class="text-btn" id="report-cancel">取消</button>
+        <button type="button" class="text-btn" id="report-save">记录参考</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="vendor/pinyin-pro.js"></script>
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
